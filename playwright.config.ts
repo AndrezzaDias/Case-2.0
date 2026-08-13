@@ -44,8 +44,12 @@ export default defineConfig({
       },
     },
     {
-      // Todos os outros testes reutilizam a sessão salva
+      // Todos os outros testes reutilizam a sessão salva. Exclui
+      // login.spec.ts explicitamente — sem isso ele roda aqui de novo
+      // (login sem sessão já é coberto pelo projeto "login" acima), fazendo
+      // login de verdade pela UI duas vezes por execução completa.
       name: 'chromium',
+      testIgnore: /login\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
     },

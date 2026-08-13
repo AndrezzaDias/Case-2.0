@@ -65,6 +65,11 @@ test.describe('Nova Unidade', () => {
     await page.locator('.bg-destructive').click()
     await expect(page.getByText(`${nomeUnidade} (cópia)`)).not.toBeVisible()
 
+    // A tabela ainda reflui (refetch + remoção da linha da cópia) quando o
+    // próximo clique já começa, deixando o dropdown "Excluir original"
+    // instável (fecha sozinho no meio da interação). Dá um respiro antes.
+    await page.waitForTimeout(1000)
+
     // Excluir original
     await page.locator('tr').filter({ hasText: nomeUnidade }).locator('button').last().click()
     await page.locator('.text-destructive').click()
