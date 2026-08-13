@@ -7,7 +7,7 @@ async function globalSetup(config: FullConfig) {
   const baseURL = process.env.BASE_URL || 'https://d1lsqmzxukegpl.cloudfront.net'
 
   const browser = await chromium.launch({
-    headless: true,
+    headless: process.env.HEADED !== '1',
     args: ['--disable-blink-features=AutomationControlled'],
   })
 
@@ -27,16 +27,16 @@ async function globalSetup(config: FullConfig) {
   await page.goto(`${baseURL}/#/login`)
   await page.waitForLoadState('networkidle')
 
-  // Digita caractere por caractere simulando humano
+  // Digita caractere por caractere simulando humano, mas com delay baixo — só
+  // o suficiente pra não parecer um fill() instantâneo, sem gastar tempo à toa.
   const emailInput = page.locator('[data-cy="email-input"]')
   await emailInput.click()
-  await emailInput.pressSequentially(process.env.EMAIL!, { delay: 80 })
+  await emailInput.pressSequentially(process.env.EMAIL!, { delay: 10 })
 
   const passwordInput = page.locator('[data-cy="password-input"]')
   await passwordInput.click()
-  await passwordInput.pressSequentially(process.env.PASSWORD!, { delay: 80 })
+  await passwordInput.pressSequentially(process.env.PASSWORD!, { delay: 10 })
 
-  await page.waitForTimeout(500)
   await page.locator('[data-cy="enter-button"]').click()
 
   await page.locator('[data-cy="Contas-sidebar-button"]').waitFor({ timeout: 120000 })
